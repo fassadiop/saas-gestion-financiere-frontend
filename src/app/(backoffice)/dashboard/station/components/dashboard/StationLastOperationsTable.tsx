@@ -4,41 +4,28 @@ import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
 import { useAuth } from "@/context/AuthProvider";
-
-type Operation = {
-  id: number;
-  date: string;
-  type: "RECETTE" | "DEPENSE";
-  source_type: string;
-  montant: number;
-  finance_status?: "PROVISOIRE" | "CONFIRMEE";
-
-  // 🔽 Champs plats (alignés backend)
-  station_nom?: string;
-  station_departement?: string;
-  station_region?: string;
-};
+import { StationActivity } from "@/types/station";
 
 type Props = {
-  operations: Operation[];
+  items: any[];
 };
 
-function getOperationLink(op: Operation): string | null {
+function getOperationLink(op: StationActivity): string | null {
   switch (op.source_type) {
-    case "VENTE_CARBURANT":
+    case "ENTRETIEN":
       return `/dashboard/station/ventes-carburant/${op.id}`;
-    case "RELAIS_EQUIPE":
-      return `/dashboard/station/relais-equipes/${op.id}`;
-    case "LOYER_LOCAL":
+    case "RELAIS_INDEX":
+      return `/dashboard/station/relais-index/${op.id}`;
+    case "DEPOTAGE":
       return `/dashboard/station/contrats-location/${op.id}`;
-    case "BOUTIQUE":
-      return `/dashboard/station/boutique/ventes/${op.id}`;
+    // case "BOUTIQUE":
+    //   return `/dashboard/station/boutique/ventes/${op.id}`;
     default:
       return null;
   }
 }
 
-export default function StationLastOperationsTable({ operations }: Props) {
+export default function StationLastOperationsTable({ items = [],}: Props) {
   const { user } = useAuth();
   const isGerant = user?.role === "GERANT";
   const queryClient = useQueryClient();
@@ -48,7 +35,10 @@ export default function StationLastOperationsTable({ operations }: Props) {
       await api.post(`/finances/transactions/${transactionId}/confirmer/`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["station-dashboard"] });
+        queryClient.invalidateQueries({
+        queryKey: ["station-dashboard"],
+        exact: false,
+      });
     },
   });
 
@@ -58,7 +48,7 @@ export default function StationLastOperationsTable({ operations }: Props) {
         <h3 className="font-semibold">Dernières opérations</h3>
       </div>
 
-      {operations.length === 0 ? (
+      {items.length === 0 ? (
         <div className="p-4 text-sm text-gray-500">
           Aucune opération enregistrée.
         </div>
@@ -77,7 +67,7 @@ export default function StationLastOperationsTable({ operations }: Props) {
             </thead>
 
             <tbody>
-              {operations.map((op) => {
+              {items.map((op) => {
                 const link = getOperationLink(op);
 
                 return (
@@ -102,17 +92,17 @@ export default function StationLastOperationsTable({ operations }: Props) {
                     </td>
 
                     <td className="px-4 py-2">
-                      {op.station_nom ? (
-                        <div>
-                          <div className="font-medium">{op.station_nom}</div>
+                      <div>
+                        <div className="font-medium">
+                          {op.station_nom ?? "Station courante"}
+                        </div>
+                        {op.station_nom && (
                           <div className="text-xs text-gray-500">
                             {op.station_departement ?? "—"} •{" "}
                             {op.station_region ?? "—"}
                           </div>
-                        </div>
-                      ) : (
-                        <span className="text-gray-400 italic">—</span>
-                      )}
+                        )}
+                      </div>
                     </td>
 
                     <td className="px-4 py-2 space-x-2">
@@ -149,7 +139,9 @@ export default function StationLastOperationsTable({ operations }: Props) {
                         <span className="text-gray-400">—</span>
                       )}
 
-                      {isGerant && op.finance_status === "PROVISOIRE" && (
+                      {isGerant && 
+                        (op.finance_status === "PROVISOIRE" ||
+                        op.finance_status === "TRANSFERE") && (
                         <button
                           onClick={() => confirmMutation.mutate(op.id)}
                           disabled={confirmMutation.isPending}

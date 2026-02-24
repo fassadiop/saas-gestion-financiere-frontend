@@ -89,7 +89,7 @@ export default function RelaisTable({ data }: { data: Relais[] }) {
                   <button
                     className="px-4 py-2 text-sm bg-gray-500 text-white rounded hover:bg-gray-600 transition"
                     onClick={() =>
-                      router.push(`/dashboard/station/relais/${r.id}`)
+                      router.push(`/dashboard/station/relais-index/${r.id}`)
                     }
                   >
                     Voir

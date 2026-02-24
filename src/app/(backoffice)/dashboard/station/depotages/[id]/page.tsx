@@ -53,43 +53,103 @@ export default function DepotageDetailPage() {
         Dépotage – {data.produit}
       </h1>
 
-      <div className="bg-white rounded shadow p-4 space-y-2">
-        <p><strong>Date :</strong> {new Date(data.date_depotage).toLocaleString()}</p>
-        <p><strong>Produit :</strong> {data.produit}</p>
-        <p><strong>Volume livré :</strong> {data.volume_livre} L</p>
-        <p><strong>Montant :</strong> {data.montant_total.toLocaleString()} F</p>
-        <p><strong>Fournisseur :</strong> {data.fournisseur || "—"}</p>
-        <p><strong>Bon :</strong> {data.reference_bon || "—"}</p>
-        <p><strong>Jauge avant :</strong> {data.jauge_avant}</p>
-        <p><strong>Jauge après :</strong> {data.jauge_apres}</p>
+      <div className="bg-white border rounded-xl shadow-sm p-6 space-y-6">
+      {/* ================= EN-TÊTE ================= */}
+      <div className="flex justify-between items-start">
+        <div>
+          <h3 className="text-lg font-semibold text-gray-800">
+            Dépotage – {data.produit}
+          </h3>
+          <p className="text-sm text-gray-500">
+            {new Date(data.date_depotage).toLocaleString()}
+          </p>
+        </div>
 
-        {data.ecart_jauge !== null && (
-          <p>
-            <strong>Écart jauge :</strong>{" "}
-            <span
-              className={
-                Math.abs(data.ecart_jauge) > 50
-                  ? "text-red-600"
-                  : "text-green-600"
-              }
-            >
-              {data.ecart_jauge} L
+        <span className="px-3 py-1 text-xs font-medium rounded-full bg-gray-100 text-gray-700">
+          {data.statut}
+        </span>
+      </div>
+
+      {/* ================= KPI ================= */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="border rounded-lg p-4">
+          <div className="text-sm text-gray-500">Volume livré</div>
+          <div className="text-2xl font-bold">
+            {data.quantite_livree} L
+          </div>
+        </div>
+
+        <div className="border rounded-lg p-4">
+          <div className="text-sm text-gray-500">Montant total</div>
+          <div className="text-2xl font-bold">
+            {data.montant_total.toLocaleString()} F
+          </div>
+        </div>
+
+        <div className="border rounded-lg p-4">
+          <div className="text-sm text-gray-500">Fournisseur</div>
+          <div className="text-base font-medium">
+            {data.fournisseur || "—"}
+          </div>
+        </div>
+      </div>
+
+      {/* ================= DÉTAILS TECHNIQUES ================= */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t">
+        <div className="space-y-2">
+          <h4 className="font-medium text-gray-700">
+            Bon & Référence
+          </h4>
+          <p className="text-sm">
+            <span className="text-gray-500">Bon de livraison :</span>{" "}
+            <span className="font-medium">
+              {data.bon_livraison_numero || "—"}
             </span>
           </p>
-        )}
+        </div>
 
-        <p>
-          <strong>Statut :</strong>{" "}
-          <span className="font-medium">{data.statut}</span>
-        </p>
+        <div className="space-y-2">
+          <h4 className="font-medium text-gray-700">
+            Jauges
+          </h4>
+          <p className="text-sm">
+            <span className="text-gray-500">Avant :</span>{" "}
+            <span className="font-medium">{data.jauge_avant}</span>
+          </p>
+          <p className="text-sm">
+            <span className="text-gray-500">Après :</span>{" "}
+            <span className="font-medium">{data.jauge_apres}</span>
+          </p>
+        </div>
       </div>
+
+      {/* ================= ÉCART ================= */}
+      {data.variation_cuve !== null && (
+        <div className="pt-4 border-t">
+          <div className="flex items-center justify-between">
+            <span className="text-sm text-gray-600">
+              Écart de jauge
+            </span>
+            <span
+              className={`text-sm font-semibold ${
+                Math.abs(data.variation_cuve) > 50
+                  ? "text-red-600"
+                  : "text-green-600"
+              }`}
+            >
+              {data.variation_cuve} L
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
 
       <div className="flex gap-3">
       {data.statut === "BROUILLON" &&
         (user?.role === "GERANT" || user?.role === "SUPERVISEUR") && (
           <>
             <button
-              className="btn btn-outline"
+              className="px-4 py-2 bg-blue-200 rounded btn btn-outline"
               onClick={() =>
                 router.push(`/dashboard/station/depotages/${id}/edit`)
               }
@@ -98,7 +158,7 @@ export default function DepotageDetailPage() {
             </button>
 
             <button
-              className="btn btn-primary"
+              className="px-4 py-2 bg-green-200 rounded btn btn-primary"
               onClick={() => submitMutation.mutate()}
               disabled={submitMutation.isPending}
             >
@@ -110,7 +170,7 @@ export default function DepotageDetailPage() {
         {data.statut === "SOUMIS" &&
           (user?.role === "GERANT" || user?.role === "SUPERVISEUR") && (
             <button
-              className="btn btn-success"
+              className="px-4 py-2 bg-green-200 rounded btn btn-success"
               onClick={() => confirmMutation.mutate()}
               disabled={confirmMutation.isPending}
             >
@@ -123,7 +183,7 @@ export default function DepotageDetailPage() {
             <button
               onClick={() => transferMut.mutate()}
               disabled={transferMut.isPending}
-              className="btn btn-warning"
+              className="px-4 py-2 bg-yellow-200 rounded btn btn-success"
             >
               {transferMut.isPending
                 ? "Transfert en cours…"

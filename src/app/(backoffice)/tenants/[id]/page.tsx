@@ -13,8 +13,8 @@ export default function TenantDetailPage() {
 
   const [tenant, setTenant] = useState<any>(null);
 
-  if (!user?.role?.includes("SuperAdmin"))
-    return <div className="text-red-600 text-center">Accès refusé.</div>;
+  // if (!user?.role?.includes("SuperAdmin"))
+  //   return <div className="text-red-600 text-center">Accès refusé.</div>;
 
   useEffect(() => {
     async function fetchTenant() {

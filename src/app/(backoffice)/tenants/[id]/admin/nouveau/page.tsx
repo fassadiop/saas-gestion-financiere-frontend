@@ -6,14 +6,11 @@ import api from "@/lib/api";
 import { useAuth } from "@/context/AuthProvider";
 
 export default function NewAdminTenantPage({ params }: { params: Promise<{ id: string }> }) {
-  // ⛔ FIX CRITIQUE : params est un Promise → on le déstructure avec React.use()
   const { id: tenantId } = use(params);
 
   const router = useRouter();
   const { user } = useAuth();
 
-  if (!user?.role?.includes("SuperAdmin"))
-    return <div className="text-red-600 text-center">Accès refusé.</div>;
 
   const [form, setForm] = useState({
     username: "",
@@ -36,20 +33,19 @@ export default function NewAdminTenantPage({ params }: { params: Promise<{ id: s
 
     try {
         await api.post("/utilisateurs/", {
-        username: form.username,
-        email: form.email,
-        password: form.password,
-        role: form.role,
-        tenant: tenantId,
-        first_name: "",
-        last_name: "",
-      });
+          username: form.username,
+          email: form.email,
+          password: form.password,
+          role: form.role,
+          tenant_id: tenantId,
+          first_name: "",
+          last_name: "",
+        });
 
       alert("Administrateur créé !");
       router.push("/tenants");
 
     } catch (err: any) {
-      console.error("❌ API ERROR:", err.response?.data || err);
       alert("Erreur lors de la création de l'administrateur.");
     } finally {
       setLoading(false);

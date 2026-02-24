@@ -1,3 +1,5 @@
+// src/app/(backoffice)/dashboard/admin-tenant/station/hooks/useToggleStation.ts
+
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "@/lib/api";
 
@@ -12,11 +14,10 @@ export function useToggleStation() {
       id: number;
       active: boolean;
     }) => {
-      await api.patch(`/station/stations/${id}/`, {
-        active,
-      });
+      await api.patch(`/station/stations/${id}/`, { actif: active });
     },
     onSuccess: () => {
+      // 🔄 rafraîchir la vue dashboard
       queryClient.invalidateQueries({
         queryKey: ["admin-tenant-stations"],
       });

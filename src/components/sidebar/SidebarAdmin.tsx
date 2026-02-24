@@ -28,7 +28,7 @@ export default function SidebarAdmin() {
           Organisations (Tenants)
         </Link>
 
-        <Link href="/utilisateurs" className={linkClass("/utilisateurs")}>
+        <Link href="/dashboard/admin/admin-tenants" className={linkClass("/dashboard/admin/admin-tenants")}>
           Admins des organisations
         </Link>
       </nav>

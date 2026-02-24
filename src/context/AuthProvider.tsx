@@ -88,9 +88,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.removeItem("user");
   };
 
-  console.log("AUTH PROVIDER → user =", user);
-  console.log("AUTH PROVIDER → role =", user?.role);
-
   return (
     <AuthContext.Provider
       value={{

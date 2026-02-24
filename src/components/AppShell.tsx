@@ -23,8 +23,6 @@ export default function AppShell({
   children,
   module,
 }: AppShellProps) {
-  console.log("AppShell module =", module);
-  console.log("🔍 AppShell RAW user =", JSON.stringify(module));
 
   return (
     <div className="h-screen flex bg-gray-50">

@@ -16,10 +16,10 @@ export default function TenantsListPage() {
   // Avant que le client soit prêt → rien afficher
   if (!isClient) return null;
 
-  // Vérification du rôle
-  if (!user?.is_superuser) {
-    return <div className="text-center text-red-600">Accès refusé.</div>;
-  }
+  // // Vérification du rôle
+  // if (!user?.is_superuser) {
+  //   return <div className="text-center text-red-600">Accès refusé.</div>;
+  // }
 
   return (
     <div className="space-y-6">

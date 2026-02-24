@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthProvider";
 import AppShell from "@/components/AppShell";
 import { SelectedStationProvider } from "@/context/SelectedStationContext";
-import { UserRole } from "@/constants/UserRole";
 
 export default function StationLayout({
   children,
@@ -33,6 +32,7 @@ export default function StationLayout({
       "GERANT",
       "SUPERVISEUR",
       "POMPISTE",
+      "PERSONNEL_ENTRETIEN",
       "CAISSIER",
     ];
 

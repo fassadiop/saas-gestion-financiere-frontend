@@ -22,6 +22,7 @@ export default function Header() {
   if (!user) return null;
 
   const tenantName = user.tenant?.nom ?? "Organisation";
+  const stationName = user.station?.nom ?? "";
   const roleLabel = user.role ?? "Utilisateur";
 
   return (
@@ -33,6 +34,16 @@ export default function Header() {
           {tenantName}
         </span>
       </div>
+
+      {/* Nom station */}
+      {stationName && (
+        <div className="flex flex-col">
+          <span className="text-xs text-gray-500">Station</span>
+          <span className="text-lg font-semibold text-gray-900">
+            {stationName}
+          </span>
+        </div>
+      )}
 
       {/* Utilisateur */}
       <div className="flex items-center gap-6">

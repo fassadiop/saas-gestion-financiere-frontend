@@ -137,7 +137,7 @@ export default function AdminTenantStationGlobalDashboardPage() {
       {/* ================= ACTION ================= */}
       <div className="flex justify-end">
         <Link
-          href="/dashboard/admin-tenant/station"
+          href="/dashboard/admin-tenant/station/stations"
           className="btn btn-primary"
         >
           Voir les stations

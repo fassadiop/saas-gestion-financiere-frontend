@@ -1,6 +1,7 @@
 // src/components/sidebar/SidebarStation.tsx
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -8,6 +9,7 @@ import {
   Fuel,
   FileText,
   Users,
+  ListChecks,
 } from "lucide-react";
 import { Repeat } from "lucide-react";
 import { useAuth } from "@/context/AuthProvider";
@@ -47,10 +49,19 @@ export default function SidebarStation() {
     <aside className="w-64 bg-white border-r h-full flex flex-col">
       {/* Header */}
       <div className="px-4 py-4 border-b">
-        <div className="text-lg font-bold text-primary truncate">
-          Station
+      {/* Logo FuelControl */}
+        <div className="flex justify-center mb-2">
+          <Image
+            src="/logo-fuelControl-dashboard.jpg"
+            alt="FuelControl"
+            width={120}
+            height={48}
+            priority
+          />
         </div>
-        <div className="text-xs text-gray-500 mt-1">
+
+        {/* Sous-titre */}
+        <div className="text-sm font-semibold text-gray-700 text-center tracking-wide">
           Exploitation
         </div>
       </div>
@@ -63,18 +74,48 @@ export default function SidebarStation() {
           icon={LayoutDashboard}
         />
 
-        <Item
-          href="/dashboard/station/relais"
-          label="Gestion des relais"
-          icon={Repeat}
-        />
-
         {(user?.role === "GERANT" ||
           user?.role === "SUPERVISEUR") && (
           <Item
             href="/dashboard/station/depotages"
             label="Gestion des dépotages"
             icon={Fuel}
+          />
+        )}
+
+        {(user?.role === "POMPISTE" ||
+          user?.role === "GERANT" ||
+          user?.role === "SUPERVISEUR") && (
+          <Item
+            href="/dashboard/station/relais-index"
+            label="Gestion des relais"
+            icon={Repeat}
+          />
+        )}
+
+        {(user?.role === "PERSONNEL_ENTRETIEN" ||
+          user?.role === "SUPERVISEUR") && (
+          <Item
+            href="/dashboard/station/entretien"
+            label="Gestion des entretiens"
+            icon={Repeat}
+          />
+        )}
+
+        {(user?.role === "GERANT" ||
+          user?.role === "SUPERVISEUR") && (
+          <Item
+            href="/dashboard/station/stock/mouvements"
+            label="Mouvements de stock"
+            icon={ListChecks}
+          />
+        )}
+
+        {(user?.role === "GERANT") && (
+          <Item
+            href="/dashboard/station/entretien/services"
+            label="Gestion des service"
+            icon={ListChecks}
           />
         )}
 
@@ -85,12 +126,6 @@ export default function SidebarStation() {
             icon={Users}
           />
         )}
-
-        {/* <Item
-          href="/dashboard/station/ventes"
-          label="Ventes carburant"
-          icon={Fuel}
-        /> */}
 
         {(user?.role === "GERANT") && (
           <Item

@@ -1,3 +1,5 @@
+// src/app/(backoffice)/dashboard/station/[stationId]/page.tsx
+
 "use client";
 
 import { useSearchParams } from "next/navigation";
@@ -72,7 +74,7 @@ export default function StationDashboardByIdPage() {
         <StationOperationalAlerts alerts={operationalData.alerts} />
 
         <StationLastOperationsTable
-          operations={operationalData.last_operations}
+          items={operationalData.last_operations}
         />
       </section>
 

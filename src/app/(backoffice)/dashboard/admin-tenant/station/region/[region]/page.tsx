@@ -10,7 +10,7 @@ type Station = {
   id: number;
   nom: string;
   departement?: string | null;
-  active: boolean;
+  actif: boolean;
 };
 
 export default function StationsByRegionPage() {
@@ -82,7 +82,7 @@ export default function StationsByRegionPage() {
                   "Département non renseigné"}
               </div>
               <div className="mt-2 text-sm">
-                {station.active ? (
+                {station.actif ? (
                   <span className="text-green-600">
                     Active
                   </span>

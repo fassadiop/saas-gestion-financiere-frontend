@@ -15,8 +15,15 @@ type Depotage = {
   id: number;
   date_depotage: string;
   produit: string;
+  quantite_commandee: number;
   quantite_livree: number;
+  quantite_acceptee: number;
+  jauge_avant: number;
+  jauge_apres: number;
+  variation_cuve: number;
   statut: string;
+  fournisseur: string;
+  stock_applique: number;
 };
 
 function StatutBadge({ statut }: { statut: string }) {
@@ -79,9 +86,44 @@ export default function DepotagesPage() {
       label: "Produit",
     },
     {
+      key: "quantite_commandee", // ✅ BON CHAMP
+      label: "Commandée",
+      render: (row: Depotage) => `${row.quantite_commandee} L`,
+    },
+    {
       key: "quantite_livree", // ✅ BON CHAMP
-      label: "Volume",
+      label: "Livrée",
       render: (row: Depotage) => `${row.quantite_livree} L`,
+    },
+    {
+      key: "quantite_acceptee", // ✅ BON CHAMP
+      label: "Acceptée",
+      render: (row: Depotage) => `${row.quantite_acceptee} L`,
+    },
+    {
+      key: "jauge_avant", // ✅ BON CHAMP
+      label: "Jauge avant",
+      render: (row: Depotage) => `${row.jauge_avant} L`,
+    },
+    {
+      key: "jauge_apres", // ✅ BON CHAMP
+      label: "Jauge après",
+      render: (row: Depotage) => `${row.jauge_apres} L`,
+    },
+    {
+      key: "variation_cuve", // ✅ BON CHAMP
+      label: "Variation",
+      render: (row: Depotage) => `${row.variation_cuve} L`,
+    },
+    {
+      key: "fournisseur", // ✅ BON CHAMP
+      label: "Fournisseur",
+      render: (row: Depotage) => `${row.fournisseur} L`,
+    },
+    {
+      key: "stock_applique", // ✅ BON CHAMP
+      label: "Stock applique",
+      render: (row: Depotage) => `${row.stock_applique} L`,
     },
     {
       key: "statut",

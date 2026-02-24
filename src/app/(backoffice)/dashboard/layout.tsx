@@ -4,7 +4,6 @@
 import { ReactNode, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthProvider";
-import AppShell from "@/components/AppShell";
 import { getDashboardHref } from "@/lib/userUtils";
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {

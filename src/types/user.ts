@@ -1,4 +1,5 @@
 // src/types/user.ts
+
 export type Role =
   | "SUPERADMIN"
   | "ADMIN_TENANT_FINANCE"
@@ -12,28 +13,38 @@ export type Role =
   | "TRESORIER"
   | "COLLECTEUR";
 
+export type UserModule =
+  | "admin"
+  | "finance"
+  | "station"
+  | "admin-tenant-station"
+  | null;
+
 export interface User {
   id: number;
   email: string;
   first_name: string;
   last_name: string;
   role: Role;
-  tenant_id: number | null;
+
+  module: UserModule;   // ✅ AJOUT IMPORTANT
+
+  tenant_id: string | null;   // ⚠️ UUID côté backend
   station_id: number | null;
 
   tenant: {
-    id: string
-    nom: string
-    type_structure?: string
-    devise?: string
-  } | null
+    id: string;
+    nom: string;
+    type_structure?: string;
+    devise?: string;
+  } | null;
 
   station?: {
-    id: number
-    nom: string
-  } | null
+    id: number;
+    nom: string;
+  } | null;
 
-  is_superuser: boolean
-  is_staff: boolean
-  is_active: boolean
+  is_superuser: boolean;
+  is_staff: boolean;
+  is_active: boolean;
 }

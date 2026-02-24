@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import api from "@/lib/api";
@@ -15,16 +16,29 @@ export default function LoginPage() {
   const [error, setError] = useState<string | null>(null);
 
   /* --------------------------------------
-     Redirection si déjà connecté
+     REDIRECTION PAR RÔLE
   ---------------------------------------*/
   useEffect(() => {
-    if (ready && user) {
-      router.replace("/dashboard");
+    if (!ready || !user) return;
+
+    switch (user.role) {
+      case "SUPERADMIN":
+        router.replace("/dashboard/admin");
+        break;
+      case "ADMIN_TENANT_FINANCE":
+        router.replace("/dashboard");
+        break;
+      case "ADMIN_TENANT_STATION":
+        router.replace("/dashboard/admin-tenant/station");
+        break;
+      default:
+        router.replace("/dashboard/station");
+        break;
     }
   }, [ready, user, router]);
 
   /* --------------------------------------
-     Submit login
+     LOGIN
   ---------------------------------------*/
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,7 +47,7 @@ export default function LoginPage() {
 
     try {
       const res = await api.post("/auth/login/", {
-        username: email, // backend attend username
+        username: email,
         password,
       });
 
@@ -43,10 +57,8 @@ export default function LoginPage() {
         throw new Error("Token d’accès manquant.");
       }
 
-      // 🔑 délégation totale à AuthProvider
       await login({ access, refresh });
 
-      router.replace("/dashboard");
     } catch (err: any) {
       const message =
         err?.response?.data?.detail ||
@@ -60,9 +72,6 @@ export default function LoginPage() {
     }
   };
 
-  /* --------------------------------------
-     Loading global (avant init auth)
-  ---------------------------------------*/
   if (!ready) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -71,52 +80,90 @@ export default function LoginPage() {
     );
   }
 
-  /* --------------------------------------
-     UI
-  ---------------------------------------*/
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="w-full max-w-md bg-white p-6 rounded shadow">
-        <h1 className="text-xl font-semibold mb-4 text-center">
-          Connexion
+    <main className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#050E18] via-[#0B1F33] to-[#06263A] px-6">
+
+      <div className="w-full max-w-md bg-white/95 backdrop-blur rounded-3xl shadow-2xl p-10 border border-gray-100">
+
+        <div className="flex justify-center mb-6">
+          <Image
+            src="/logo-fuelControl.png"
+            alt="FuelControl"
+            width={120}
+            height={120}
+            priority
+          />
+        </div>
+
+        <h1 className="text-2xl font-extrabold text-center text-[#0F4C75]">
+          Connexion à la plateforme
         </h1>
 
+        <p className="mt-3 text-sm text-center text-gray-600">
+          Accès sécurisé réservé aux organisations partenaires et
+          aux utilisateurs autorisés.
+        </p>
+
         {error && (
-          <div className="mb-4 text-sm text-red-600 bg-red-50 p-2 rounded">
+          <div className="mt-4 text-sm text-red-600 bg-red-50 p-3 rounded-lg">
             {error}
           </div>
         )}
 
-        <form onSubmit={submit} className="space-y-4">
-          <input
-            type="text"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="Email ou nom d’utilisateur"
-            className="w-full border p-2 rounded"
-            autoComplete="username"
-            required
-          />
+        {/* ✅ IMPORTANT : onSubmit */}
+        <form onSubmit={submit} className="mt-8 space-y-6">
 
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Mot de passe"
-            className="w-full border p-2 rounded"
-            autoComplete="current-password"
-            required
-          />
+          <div>
+            <label className="block text-sm font-medium text-gray-700">
+              Nom d'utilisateur
+            </label>
+            <input
+              type="text"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="username"
+              required
+              className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-3 bg-gray-100"
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700">
+              Mot de passe
+            </label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+              className="mt-2 w-full rounded-lg border border-gray-300 px-4 py-3 bg-gray-100"
+            />
+          </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-primary text-white py-2 rounded disabled:opacity-60"
+            className="w-full bg-[#F59E0B]/80 text-black py-4 rounded-xl font-semibold disabled:opacity-60"
           >
             {loading ? "Connexion…" : "Se connecter"}
           </button>
         </form>
+
+        <p className="mt-6 text-xs text-center text-gray-500">
+          Pour toute demande d’accès, veuillez contacter l’administrateur
+          de la plateforme.
+        </p>
+
+        <div className="mt-6 text-center">
+          <a
+            href="/"
+            className="text-sm text-[#0F4C75] hover:underline"
+          >
+            ← Retour au site FuelControl
+          </a>
+        </div>
       </div>
-    </div>
+    </main>
   );
 }

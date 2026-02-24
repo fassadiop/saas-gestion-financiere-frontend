@@ -1,60 +1,36 @@
 // app/(backoffice)/dashboard/admin-tenant/station/components/StationSelector.tsx
+
 "use client";
 
 import { useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
-import api from "@/lib/api";
-
-type Station = {
-  id: number;
-  nom: string;
-};
-
-type StationsResponse = {
-  count: number;
-  next: string | null;
-  previous: string | null;
-  results: Station[];
-};
+import { useRouter, useParams } from "next/navigation";
+import { useStations } from "../hooks/useStations";
 
 export default function StationSelector() {
   const router = useRouter();
-  const params = useSearchParams();
-  const selectedStation = params.get("station");
+  const params = useParams<{ stationId?: string }>();
+  const selectedStationId = params?.stationId;
 
-  const { data, isLoading } = useQuery<StationsResponse>({
-    queryKey: ["admin-tenant-stations"],
-    queryFn: async () => {
-      const res = await api.get("/station/stations/");
-      return res.data;
-    },
-  });
+  const { data: stations = [], isLoading } = useStations();
 
-  const stations = data?.results ?? [];
-
-  // ✅ TOUS LES HOOKS AVANT LES RETURNS
+  // 🔁 redirection automatique vers la 1ère station
   useEffect(() => {
-    if (!isLoading && !selectedStation && stations.length > 0) {
-      router.replace(
-        `/dashboard/admin-tenant/station?station=${stations[0].id}`
-      );
+    if (!isLoading && stations.length > 0 && !selectedStationId) {
+      router.replace(`/admin-tenant/station/${stations[0].id}`);
     }
-  }, [isLoading, selectedStation, stations, router]);
+  }, [isLoading, stations, selectedStationId, router]);
 
-  // 🔒 RENDERS CONDITIONNELS APRÈS
-  if (isLoading) return null;
-  if (stations.length === 0) return null;
+  if (isLoading || stations.length === 0) {
+    return null;
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    router.replace(
-      `/dashboard/admin-tenant/station?station=${e.target.value}`
-    );
+    router.replace(`/admin-tenant/station/${e.target.value}`);
   };
 
   return (
     <select
-      value={selectedStation ?? ""}
+      value={selectedStationId ?? ""}
       onChange={handleChange}
       className="border rounded px-3 py-1 text-sm"
     >

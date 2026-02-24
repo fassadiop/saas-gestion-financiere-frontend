@@ -2,16 +2,29 @@
 
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import api from "@/lib/api";
 import { useRouter } from "next/navigation";
+
+type CuveDTO = {
+  id: number;
+  reference: string;
+  produit: number;
+  produit_code: string;
+  capacite_max: number;
+  stock_actuel: number;
+  actif: boolean;
+};
+
 
 export default function NouveauDepotagePage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
+  const [cuves, setCuves] = useState<CuveDTO[]>([]);
+
   const [form, setForm] = useState({
-    produit: "ESSENCE",
+    cuve: null as number | null,
     fournisseur: "",
     date_depotage: "",
     quantite_commandee: "",
@@ -23,72 +36,59 @@ export default function NouveauDepotagePage() {
     bon_livraison_numero: "",
   });
 
-  /** =========================
-   * CALCULS MÉTIER (READ-ONLY)
-   * ========================= */
+  // ==========================================================
+  // LOAD CUVES
+  // ==========================================================
+
+  useEffect(() => {
+    const fetchCuves = async () => {
+      try {
+        const res = await api.get("/station/cuves/");
+        const data = Array.isArray(res.data)
+          ? res.data
+          : res.data.results ?? [];
+        setCuves(data);
+      } catch (e) {
+        console.error("Erreur chargement cuves", e);
+      }
+    };
+
+    fetchCuves();
+  }, []);
+
+  // ==========================================================
+  // CALCULS
+  // ==========================================================
+
   const variation_cuve = useMemo(() => {
     const avant = Number(form.jauge_avant);
     const apres = Number(form.jauge_apres);
-    return apres - avant || 0;
+    if (!avant && !apres) return 0;
+    return apres - avant;
   }, [form.jauge_avant, form.jauge_apres]);
 
   const montant_total = useMemo(() => {
     const qte = Number(form.quantite_acceptee);
     const prix = Number(form.prix_unitaire);
-    return qte * prix || 0;
+    if (!qte || !prix) return 0;
+    return qte * prix;
   }, [form.quantite_acceptee, form.prix_unitaire]);
 
-  /** =========================
-   * SUBMIT
-   * ========================= */
-  // const submit = async () => {
-  //   try {
-  //     setLoading(true);
-
-  //     const payload = {
-  //       produit: form.produit,
-  //       fournisseur: form.fournisseur,
-  //       date_depotage: form.date_depotage,
-
-  //       quantite_commandee: form.quantite_commandee
-  //         ? Number(form.quantite_commandee)
-  //         : null,
-
-  //       quantite_livree: Number(form.quantite_livree),
-  //       quantite_acceptee: Number(form.quantite_acceptee),
-
-  //       jauge_avant: Number(form.jauge_avant),
-  //       jauge_apres: Number(form.jauge_apres),
-
-  //       variation_cuve: Number(variation_cuve),
-
-  //       prix_unitaire: Number(form.prix_unitaire),
-  //       montant_total: Number(montant_total),
-
-  //       bon_livraison_numero:
-  //         form.bon_livraison_numero || null,
-  //     };
-
-  //     const res = await api.post(
-  //       "/station/depotages/",
-  //       payload
-  //     );
-
-  //     router.push(
-  //       `/dashboard/station/depotages/${res.data.id}`
-  //     );
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
+  // ==========================================================
+  // SUBMIT
+  // ==========================================================
 
   const submit = async () => {
-  try {
-    setLoading(true);
+    if (!form.cuve) {
+      alert("Veuillez sélectionner une cuve.");
+      return;
+    }
 
-    const payload = {
-        produit: form.produit,
+    try {
+      setLoading(true);
+
+      const payload = {
+        cuve: form.cuve,
         fournisseur: form.fournisseur,
         date_depotage: form.date_depotage,
 
@@ -102,35 +102,34 @@ export default function NouveauDepotagePage() {
         jauge_avant: Number(form.jauge_avant),
         jauge_apres: Number(form.jauge_apres),
 
-        variation_cuve: Number(variation_cuve),
-
         prix_unitaire: Number(form.prix_unitaire),
-        montant_total: Number(montant_total),
 
         bon_livraison_numero:
           form.bon_livraison_numero || null,
       };
 
+      const res = await api.post(
+        "/station/depotages/",
+        payload
+      );
 
-    const res = await api.post(
-      "/station/depotages/",
-      payload
-    );
+      router.push(
+        `/dashboard/station/depotages/${res.data.id}`
+      );
+    } catch (err: any) {
+      console.error("ERREUR BACKEND :", err.response?.data);
+      alert(
+        "Erreur backend:\n" +
+          JSON.stringify(err.response?.data, null, 2)
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    router.push(
-      `/dashboard/station/depotages/${res.data.id}`
-    );
-  } catch (err: any) {
-    console.error("ERREUR BACKEND :", err.response?.data);
-    alert(
-      "Erreur backend:\n" +
-        JSON.stringify(err.response?.data, null, 2)
-    );
-  } finally {
-    setLoading(false);
-  }
-};
-
+  // ==========================================================
+  // RENDER
+  // ==========================================================
 
   return (
     <div className="max-w-5xl space-y-6">
@@ -138,9 +137,7 @@ export default function NouveauDepotagePage() {
         Nouveau dépotage carburant
       </h1>
 
-      {/* =========================
-          CONTEXTE
-         ========================= */}
+      {/* CONTEXTE */}
       <div className="bg-white rounded shadow p-6 space-y-4">
         <h2 className="font-medium">
           Informations générales
@@ -148,19 +145,27 @@ export default function NouveauDepotagePage() {
 
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="label">Produit</label>
+            <label className="label">Cuve</label>
             <select
               className="select w-full"
-              value={form.produit}
+              value={form.cuve ?? ""}
               onChange={(e) =>
                 setForm({
                   ...form,
-                  produit: e.target.value,
+                  cuve: e.target.value
+                    ? Number(e.target.value)
+                    : null,
                 })
               }
             >
-              <option value="ESSENCE">Essence</option>
-              <option value="GASOIL">Gasoil</option>
+              <option value="">
+                -- Sélectionner cuve --
+              </option>
+              {cuves.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.reference} – {c.produit_code} – {c.stock_actuel}L / {c.capacite_max}L
+                </option>
+              ))}
             </select>
           </div>
 
@@ -197,26 +202,11 @@ export default function NouveauDepotagePage() {
         </div>
       </div>
 
-      {/* =========================
-          LIVRAISON
-         ========================= */}
+      {/* LIVRAISON */}
       <div className="bg-white rounded shadow p-6 space-y-4">
-        <h2 className="font-medium">
-          Livraison
-        </h2>
+        <h2 className="font-medium">Livraison</h2>
 
         <div className="grid grid-cols-3 gap-4">
-          <input
-            className="input"
-            placeholder="Quantité commandée (optionnel)"
-            value={form.quantite_commandee}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                quantite_commandee: e.target.value,
-              })
-            }
-          />
           <input
             className="input"
             placeholder="Quantité livrée"
@@ -228,6 +218,7 @@ export default function NouveauDepotagePage() {
               })
             }
           />
+
           <input
             className="input"
             placeholder="Quantité acceptée"
@@ -242,13 +233,9 @@ export default function NouveauDepotagePage() {
         </div>
       </div>
 
-      {/* =========================
-          CUVE
-         ========================= */}
+      {/* CUVE */}
       <div className="bg-white rounded shadow p-6 space-y-4">
-        <h2 className="font-medium">
-          Relevés cuve
-        </h2>
+        <h2 className="font-medium">Relevés cuve</h2>
 
         <div className="grid grid-cols-3 gap-4">
           <input
@@ -281,13 +268,9 @@ export default function NouveauDepotagePage() {
         </div>
       </div>
 
-      {/* =========================
-          FINANCES
-         ========================= */}
+      {/* FINANCES */}
       <div className="bg-white rounded shadow p-6 space-y-4">
-        <h2 className="font-medium">
-          Finances
-        </h2>
+        <h2 className="font-medium">Finances</h2>
 
         <div className="grid grid-cols-3 gap-4">
           <input
@@ -309,31 +292,10 @@ export default function NouveauDepotagePage() {
         </div>
       </div>
 
-      {/* =========================
-          JUSTIFICATIFS
-         ========================= */}
-      <div className="bg-white rounded shadow p-6 space-y-4">
-        <h2 className="font-medium">
-          Justificatifs
-        </h2>
-
-        <input
-          className="input"
-          placeholder="Numéro du bon de livraison"
-          value={form.bon_livraison_numero}
-          onChange={(e) =>
-            setForm({
-              ...form,
-              bon_livraison_numero: e.target.value,
-            })
-          }
-        />
-      </div>
-
       {/* ACTIONS */}
       <div className="flex justify-end gap-3">
         <button
-          className="px-4 py-2 text-sm bg-red-500 text-white rounded hover:bg-red-600 transition"
+          className="px-4 py-2 bg-red-500 text-white rounded"
           onClick={() =>
             router.push("/dashboard/station/depotages")
           }
@@ -342,7 +304,7 @@ export default function NouveauDepotagePage() {
         </button>
 
         <button
-          className="px-4 py-2 text-sm bg-blue-500 text-white rounded hover:bg-red-600 transition"
+          className="px-4 py-2 bg-blue-600 text-white rounded"
           disabled={loading}
           onClick={submit}
         >

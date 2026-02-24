@@ -30,9 +30,13 @@ export function useAdminTenantStationDashboard(
     enabled: Boolean(stationId),
     queryFn: async () => {
       const res = await api.get(
-        `/station/dashboard/admin-tenant/${stationId}/`,
+        `/station/dashboard/admin-tenant/`,
         {
-          params: { startDate, endDate },
+          params: { 
+            station_id: stationId,
+            start_date: startDate,
+            end_date: endDate,
+          },
         }
       );
       return res.data;

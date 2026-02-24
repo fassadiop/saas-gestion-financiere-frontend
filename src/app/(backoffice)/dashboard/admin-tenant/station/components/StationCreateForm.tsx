@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -5,7 +6,7 @@ import { useRouter } from "next/navigation";
 import api from "@/lib/api";
 
 /* -------------------------------------------------
-   Référentiel officiel Région → Départements
+   Référentiel Région → Départements
 --------------------------------------------------*/
 const REGIONS_DEPARTEMENTS: Record<string, string[]> = {
   Dakar: ["Dakar", "Guédiawaye", "Keur Massar", "Pikine", "Rufisque"],
@@ -26,18 +27,12 @@ const REGIONS_DEPARTEMENTS: Record<string, string[]> = {
 
 type StationFormState = {
   nom: string;
+  code_station: string;
   region: string;
   departement: string;
   adresse: string;
-  telephone: string;
-  responsable: string;
-  gerant: {
-    username: string;
-    password: string;
-    email: string;
-    first_name: string;
-    last_name: string;
-  };
+  statut: "BROUILLON" | "ACTIVE" | "SUSPENDUE";
+  actif: boolean;
 };
 
 export default function StationCreateForm() {
@@ -48,35 +43,23 @@ export default function StationCreateForm() {
 
   const [form, setForm] = useState<StationFormState>({
     nom: "",
+    code_station: "",
     region: "",
     departement: "",
     adresse: "",
-    telephone: "",
-    responsable: "",
-    gerant: {
-      username: "",
-      password: "",
-      email: "",
-      first_name: "",
-      last_name: "",
-    },
+    statut: "BROUILLON",
+    actif: false,
   });
 
   /* -------------------------------------------------
-     Validation minimale frontend (cohérente backend)
+     Validation frontend cohérente modèle
   --------------------------------------------------*/
   const validateForm = (): string | null => {
     if (!form.nom.trim()) return "Nom de station requis";
+    if (!form.code_station.trim()) return "Code station requis";
     if (!form.region) return "Région requise";
     if (!form.departement) return "Département requis";
-    if (!form.telephone.trim()) return "Téléphone requis";
-
-    if (!form.gerant.username.trim())
-      return "Nom d’utilisateur du gérant requis";
-
-    if (!form.gerant.password.trim())
-      return "Mot de passe du gérant requis";
-
+    if (!form.adresse.trim()) return "Adresse requise";
     return null;
   };
 
@@ -99,12 +82,8 @@ export default function StationCreateForm() {
     } catch (err: any) {
       const data = err?.response?.data;
 
-      if (typeof data === "string") {
-        setError(data);
-      } else if (data?.gerant) {
-        setError("Erreur sur les informations du gérant");
-      } else if (data?.region || data?.departement) {
-        setError("Erreur sur la localisation (région / département)");
+      if (data?.code_station) {
+        setError("Code station déjà utilisé pour ce tenant");
       } else {
         setError("Erreur lors de la création de la station");
       }
@@ -118,7 +97,6 @@ export default function StationCreateForm() {
   --------------------------------------------------*/
   return (
     <div className="bg-white rounded-lg border p-6 space-y-8">
-      {/* ================= STATION ================= */}
       <fieldset className="space-y-4">
         <legend className="font-medium text-gray-700">
           Informations de la station
@@ -133,7 +111,15 @@ export default function StationCreateForm() {
           }
         />
 
-        {/* Région / Département */}
+        <input
+          className="input input-bordered w-full"
+          placeholder="Code station (unique)"
+          value={form.code_station}
+          onChange={(e) =>
+            setForm({ ...form, code_station: e.target.value })
+          }
+        />
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <select
             className="select select-bordered w-full"
@@ -175,117 +161,43 @@ export default function StationCreateForm() {
           </select>
         </div>
 
-        <input
-          className="input input-bordered w-full"
-          placeholder="Adresse"
+        <textarea
+          className="textarea textarea-bordered w-full"
+          placeholder="Adresse complète"
           value={form.adresse}
           onChange={(e) =>
             setForm({ ...form, adresse: e.target.value })
           }
         />
 
-        <input
-          className="input input-bordered w-full"
-          placeholder="Téléphone"
-          value={form.telephone}
-          onChange={(e) =>
-            setForm({ ...form, telephone: e.target.value })
-          }
-        />
-
-        <input
-          className="input input-bordered w-full"
-          placeholder="Responsable (nom affiché)"
-          value={form.responsable}
-          onChange={(e) =>
-            setForm({ ...form, responsable: e.target.value })
-          }
-        />
-      </fieldset>
-
-      {/* ================= GERANT ================= */}
-      <fieldset className="space-y-4">
-        <legend className="font-medium text-gray-700">
-          Compte du gérant
-        </legend>
-
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <input
-            className="input input-bordered"
-            placeholder="Prénom"
-            value={form.gerant.first_name}
+          <select
+            className="select select-bordered w-full"
+            value={form.statut}
             onChange={(e) =>
               setForm({
                 ...form,
-                gerant: {
-                  ...form.gerant,
-                  first_name: e.target.value,
-                },
+                statut: e.target.value as StationFormState["statut"],
               })
             }
-          />
+          >
+            <option value="BROUILLON">Brouillon</option>
+            <option value="ACTIVE">Active</option>
+            <option value="SUSPENDUE">Suspendue</option>
+          </select>
 
-          <input
-            className="input input-bordered"
-            placeholder="Nom"
-            value={form.gerant.last_name}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                gerant: {
-                  ...form.gerant,
-                  last_name: e.target.value,
-                },
-              })
-            }
-          />
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              className="toggle toggle-primary"
+              checked={form.actif}
+              onChange={(e) =>
+                setForm({ ...form, actif: e.target.checked })
+              }
+            />
+            Station active
+          </label>
         </div>
-
-        <input
-          className="input input-bordered w-full"
-          placeholder="Nom d’utilisateur"
-          value={form.gerant.username}
-          onChange={(e) =>
-            setForm({
-              ...form,
-              gerant: {
-                ...form.gerant,
-                username: e.target.value,
-              },
-            })
-          }
-        />
-
-        <input
-          className="input input-bordered w-full"
-          placeholder="Email"
-          value={form.gerant.email}
-          onChange={(e) =>
-            setForm({
-              ...form,
-              gerant: {
-                ...form.gerant,
-                email: e.target.value,
-              },
-            })
-          }
-        />
-
-        <input
-          type="password"
-          className="input input-bordered w-full"
-          placeholder="Mot de passe"
-          value={form.gerant.password}
-          onChange={(e) =>
-            setForm({
-              ...form,
-              gerant: {
-                ...form.gerant,
-                password: e.target.value,
-              },
-            })
-          }
-        />
       </fieldset>
 
       {error && (
@@ -296,7 +208,7 @@ export default function StationCreateForm() {
 
       <div className="flex justify-end gap-3">
         <button
-          className="px-4 py-2 text-sm bg-red-500 text-white rounded hover:bg-red-600 transition btn btn-outline"
+          className="btn btn-outline"
           onClick={() =>
             router.push("/dashboard/admin-tenant/station")
           }
@@ -305,7 +217,7 @@ export default function StationCreateForm() {
         </button>
 
         <button
-          className="px-4 py-2 text-sm bg-blue-500 text-white rounded hover:bg-red-600 transition btn btn-primary"
+          className="btn btn-primary"
           onClick={submit}
           disabled={loading}
         >

@@ -1,26 +1,26 @@
 // src/app/(backoffice)/admin/page.tsx
 
-"use client"
+"use client";
 
-import { useEffect } from "react"
-import { useRouter } from "next/navigation"
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
-import { useAuth } from "@/context/AuthProvider"
-import { DashboardAdminData } from "@/types/dashboard"
+import { useAuth } from "@/context/AuthProvider";
+import { DashboardAdminData } from "@/types/dashboard";
 
-import TenantsLatest from "@/components/TenantsLatest"
+import TenantsLatest from "@/components/TenantsLatest";
 
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/api";
 
 export default function AdminDashboardPage() {
-  const router = useRouter()
-  const { user, loading } = useAuth()
+  const router = useRouter();
+  const { user, loading } = useAuth();
 
   useEffect(() => {
     if (loading) return;
 
-    if (!user || !user.is_superuser) {
+    if (!user || user.role !== "SUPERADMIN") {
       router.replace("/403");
     }
   }, [user, loading, router]);
@@ -34,7 +34,7 @@ export default function AdminDashboardPage() {
   });
 
   if (loading || isLoading || !data) {
-    return <div>Chargement…</div>
+    return <div>Chargement…</div>;
   }
 
   const adminData = data as DashboardAdminData;
@@ -45,7 +45,7 @@ export default function AdminDashboardPage() {
         Dashboard Super Admin
       </h1>
 
-      {/* KPI GOUVERNANCE */}
+      {/* KPI */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="p-4 bg-white rounded shadow">
           <div className="text-sm text-gray-500">
@@ -61,22 +61,22 @@ export default function AdminDashboardPage() {
             Administrateurs de tenants
           </div>
           <div className="text-2xl font-bold">
-            {adminData.stats.tenants_total}
+            {adminData.stats.admin_tenants}
           </div>
         </div>
       </div>
 
-      {/* ACTIONS GOUVERNANCE */}
+      {/* ACTIONS */}
       <div className="flex gap-4">
         <button
-          onClick={() => router.push("/tenants")}
+          onClick={() => router.push("/dashboard/admin/tenants")}
           className="px-4 py-2 rounded bg-primary text-white hover:bg-primary/90"
         >
           Gérer les organisations
         </button>
 
         <button
-          onClick={() => router.push("/utilisateurs")}
+          onClick={() => router.push("/dashboard/admin/admin-tenants")}
           className="px-4 py-2 rounded bg-gray-200 hover:bg-gray-300"
         >
           Gérer les AdminTenant
@@ -91,5 +91,5 @@ export default function AdminDashboardPage() {
         <TenantsLatest />
       </section>
     </div>
-  )
+  );
 }

@@ -39,10 +39,16 @@ export default function NewTenantPage() {
 
       // 2️⃣ Redirection vers le formulaire d'AdminTenant
       router.push(`/tenants/${tenantId}/admin/nouveau`);
-    } catch (err) {
-      console.error(err);
-      alert("Erreur lors de la création du tenant.");
-    } finally {
+    } catch (err: any) {
+        console.error("ERREUR API ADMIN TENANT STATION");
+        console.error("Status:", err?.response?.status);
+        console.error("Data:", err?.response?.data);
+
+        alert(
+          "Erreur API:\n" +
+          JSON.stringify(err?.response?.data, null, 2)
+        );
+      } finally {
       setLoading(false);
     }
   }
@@ -70,6 +76,10 @@ export default function NewTenantPage() {
             value={form.type_structure}
             onChange={(e) => updateField("type_structure", e.target.value)}
           >
+            <option value="">-- Sélectionner --</option>
+            <option value="PETROLIER">Sociétés pétrolières</option>
+            <option value="RESEAU">Réseaux de stations</option>
+            <option value="STATION">Stations indépendantes</option>
             <option value="GIE">GIE</option>
             <option value="GPF">GPF</option>
             <option value="COOPERATIVE">Coopérative</option>

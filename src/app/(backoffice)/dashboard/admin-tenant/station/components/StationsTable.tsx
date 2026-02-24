@@ -1,3 +1,5 @@
+// app/(backoffice)/dashboard/admin-tenant/station/components/StationsTable.tsx
+
 import Link from "next/link";
 import { useToggleStation } from "../hooks/useToggleStation";
 
@@ -44,6 +46,8 @@ export default function StationsTable({
   ordering: string;
   setOrdering: (v: string) => void;
 }) {
+  console.log("StationsTable data:", data);
+
   const toggleMutation = useToggleStation();
 
   return (
@@ -68,7 +72,7 @@ export default function StationsTable({
             </th>
             <SortableTh
               label="Statut"
-              field="active"
+              field="actif"
               ordering={ordering}
               setOrdering={setOrdering}
             />
@@ -92,12 +96,12 @@ export default function StationsTable({
               <td className="p-3">
                 <span
                   className={
-                    s.active
+                    s.actif
                       ? "text-green-600"
                       : "text-red-600"
                   }
                 >
-                  {s.active
+                  {s.actif
                     ? "Active"
                     : "Inactive"}
                 </span>
@@ -106,16 +110,16 @@ export default function StationsTable({
               <td className="p-3 text-right space-x-2">
                 {/* Voir */}
                 <Link
-                  href={`/dashboard/admin-tenant/station?station=${s.id}`}
+                  href={`/dashboard/admin-tenant/station/stations/${s.id}`}
                   className="btn btn-xs btn-outline"
                 >
-                  Voir dashboard
+                  Infos station
                 </Link>
 
                 {/* Activer / Désactiver */}
                 <button
                   className={`btn btn-xs ${
-                    s.active
+                    s.actif
                       ? "btn-error"
                       : "btn-success"
                   }`}
@@ -123,11 +127,11 @@ export default function StationsTable({
                   onClick={() =>
                     toggleMutation.mutate({
                       id: s.id,
-                      active: !s.active,
+                      active: !s.actif,
                     })
                   }
                 >
-                  {s.active
+                  {s.actif
                     ? "Désactiver"
                     : "Activer"}
                 </button>

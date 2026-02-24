@@ -19,9 +19,7 @@ export default function EditStationPage() {
     region: "",
     departement: "",
     adresse: "",
-    telephone: "",
-    responsable: "",
-    active: true,
+    actif: true,
   });
 
   /* 🔹 Pré-remplissage */
@@ -32,9 +30,7 @@ export default function EditStationPage() {
         region: data.region ?? "",
         departement: data.departement ?? "",
         adresse: data.adresse ?? "",
-        telephone: data.telephone ?? "",
-        responsable: data.responsable ?? "",
-        active: data.active,
+        actif: data.actif,
       });
     }
   }, [data]);
@@ -98,38 +94,14 @@ export default function EditStationPage() {
           placeholder="Adresse"
         />
 
-        <input
-          className="input input-bordered w-full"
-          value={form.telephone}
-          onChange={(e) =>
-            setForm({
-              ...form,
-              telephone: e.target.value,
-            })
-          }
-          placeholder="Téléphone"
-        />
-
-        <input
-          className="input input-bordered w-full"
-          value={form.responsable}
-          onChange={(e) =>
-            setForm({
-              ...form,
-              responsable: e.target.value,
-            })
-          }
-          placeholder="Responsable"
-        />
-
         <label className="flex items-center gap-2">
           <input
             type="checkbox"
-            checked={form.active}
+            checked={form.actif}
             onChange={(e) =>
               setForm({
                 ...form,
-                active: e.target.checked,
+                actif: e.target.checked,
               })
             }
           />
