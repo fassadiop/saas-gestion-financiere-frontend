@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/api";
 import { useAuth } from "@/context/AuthProvider";
 import { UserRole } from "@/constants/UserRole";
+import { useState } from "react";
 
 import KpiCard from "@/components/dashboard/KpiCard";
 import RelaisTable from "./components/station/RelaisTable";
@@ -58,6 +59,38 @@ export default function StationDashboardPage() {
   const { user } = useAuth();
   const stationId = user?.station?.id;
 
+  const now = new Date();
+
+  const [annee, setAnnee] = useState<number>(now.getFullYear());
+  const [mois, setMois] = useState<number>(now.getMonth() + 1);
+  
+
+  const goToPreviousMonth = () => {
+  if (mois === 1) {
+      setMois(12);
+      setAnnee((prev) => prev - 1);
+    } else {
+      setMois((prev) => prev - 1);
+    }
+  };
+
+  const goToNextMonth = () => {
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth() + 1;
+
+    // 🔒 Bloquer navigation dans le futur
+    if (annee > currentYear || (annee === currentYear && mois >= currentMonth)) {
+      return;
+    }
+
+    if (mois === 12) {
+      setMois(1);
+      setAnnee((prev) => prev + 1);
+    } else {
+      setMois((prev) => prev + 1);
+    }
+  };
+
   /* =========================
      ROLES
   ========================= */
@@ -82,14 +115,18 @@ export default function StationDashboardPage() {
   ========================= */
 
   const {
-    data: dashboardData,
-    isLoading,
-    isError,
-  } = useQuery<StationDashboardResponse>({
-    queryKey: ["station-dashboard"],
-    queryFn: async () =>
-      (await api.get("/station/dashboard/operationnel/")).data,
-  });
+  data: dashboardData,
+  isLoading,
+  isError,
+} = useQuery<StationDashboardResponse>({
+  queryKey: ["station-dashboard", annee, mois],
+  queryFn: async () =>
+    (
+      await api.get("/station/dashboard/operationnel/", {
+        params: { annee, mois },
+      })
+    ).data,
+});
 
   /* =========================
      DERNIÈRES OPÉRATIONS
@@ -138,7 +175,7 @@ export default function StationDashboardPage() {
       </div>
     );
 
-  const { jour, mois } = dashboardData;
+  const { jour, mois: moisData } = dashboardData;
 
   /* ============================================================
      RENDER
@@ -149,6 +186,34 @@ export default function StationDashboardPage() {
       <h1 className="text-xl font-bold">
         Dashboard Station
       </h1>
+      <div className="flex items-center gap-4">
+
+        <button
+          onClick={goToPreviousMonth}
+          className="btn btn-outline btn-sm"
+        >
+          ←
+        </button>
+
+        <div className="font-semibold">
+          {new Date(annee, mois - 1).toLocaleString("fr-FR", {
+            month: "long",
+            year: "numeric",
+          })}
+        </div>
+
+        <button
+          onClick={goToNextMonth}
+          disabled={
+            annee === now.getFullYear() &&
+            mois === now.getMonth() + 1
+          }
+          className="btn btn-outline btn-sm disabled:opacity-40"
+        >
+          →
+        </button>
+
+      </div>
 
       {/* ================= KPI JOUR ================= */}
       {canSeeKpiJour && (
@@ -189,17 +254,17 @@ export default function StationDashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             <KpiCard
               label="Recettes mois"
-              value={mois.recettes}
+              value={moisData.recettes}
             />
             <KpiCard
               label="Dépenses mois"
-              value={mois.depenses}
+              value={moisData.depenses}
             />
             <KpiCard
               label="Solde mois"
-              value={mois.solde}
+              value={moisData.solde}
               highlight={
-                mois.solde >= 0
+                moisData.solde >= 0
                   ? "positive"
                   : "negative"
               }

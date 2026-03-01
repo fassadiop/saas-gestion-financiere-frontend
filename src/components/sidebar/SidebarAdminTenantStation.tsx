@@ -133,6 +133,12 @@ export default function SidebarAdminTenantStation() {
           label="Gestion des gérants"
           icon={UserCog}
         />
+
+        <Item
+          href="/dashboard/admin-tenant/objectifs"
+          label="Gestion des objectifs"
+          icon={UserCog}
+        />
       </nav>
     </aside>
   );
